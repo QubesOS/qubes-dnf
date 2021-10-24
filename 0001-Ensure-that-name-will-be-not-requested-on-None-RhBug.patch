@@ -1,0 +1,42 @@
+From 769ffaba6ce70322ebba03ad433ebfc12b85ddc0 Mon Sep 17 00:00:00 2001
+From: Jaroslav Mracek <jmracek@redhat.com>
+Date: Fri, 3 Mar 2017 14:03:42 +0100
+Subject: [PATCH] Ensure that name will be not requested on None
+ (RhBug:1397047)
+
+It also tries to solve the primary cause of the problem by key comparison on
+installed packages.
+
+https://bugzilla.redhat.com/show_bug.cgi?id=1397047
+
+Closes: #754
+Approved by: ignatenkobrain
+
+[backport to 1.1.10, drop the "primary cause" part to not require other
+patches]
+Signed-off-by: Marek Marczykowski-Górecki <marmarek@invisiblethingslab.com>
+---
+ dnf/yum/rpmtrans.py | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/dnf/yum/rpmtrans.py b/dnf/yum/rpmtrans.py
+index 9c20c59a..7f948302 100644
+--- a/dnf/yum/rpmtrans.py
++++ b/dnf/yum/rpmtrans.py
+@@ -548,7 +550,12 @@ class RPMTransaction(object):
+         scriptlet_name = rpm.tagnames.get(bytes, "<unknown>")
+ 
+         pkg, _, _ = self._extract_cbkey(h)
+-        name = pkg.name
++        if pkg is not None:
++            name = pkg.name
++        elif dnf.util.is_string_type(h):
++            name = h
++        else:
++            name = 'None'
+ 
+         if total:
+             msg = ("Error in %s scriptlet in rpm package %s" %
+-- 
+2.31.1
+
